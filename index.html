@@ -320,7 +320,7 @@
                 <div class="metric-icon emerald"><i data-lucide="shopping-bag" style="width: 18px;"></i></div>
               </div>
               <div class="metric-value" id="card-armada-retail">7</div>
-              <div class="metric-sub">Pengiriman Toko Retail</div>
+              <div class="metric-sub">Pengiriman Retail</div>
             </div>
 
             <div class="metric-card">
@@ -329,7 +329,7 @@
                 <div class="metric-icon purple"><i data-lucide="boxes" style="width: 18px;"></i></div>
               </div>
               <div class="metric-value" id="card-armada-dropping">5</div>
-              <div class="metric-sub">Pengiriman Toko Grosir</div>
+              <div class="metric-sub">Pengiriman Grosir</div>
             </div>
 
             <div class="metric-card">
@@ -729,9 +729,20 @@
              =================================================================== -->
         <section id="view-master-armada" class="view-section">
           <div class="master-header-actions">
-            <div style="display: flex; gap: 12px; align-items: center; flex: 1; max-width: 480px;">
-              <input type="text" id="search-master-armada" class="form-control"
+            <div style="display: flex; gap: 10px; align-items: center; flex: 1; flex-wrap: wrap;">
+              <input type="text" id="search-master-armada" class="form-control" style="max-width: 280px;"
                 placeholder="Cari nopol, driver, depo, jenis armada..." oninput="window.app.renderMasterArmadaTable()">
+              <select id="filter-master-armada-depo" class="filter-select" style="min-width: 170px;"
+                onchange="window.app.renderMasterArmadaTable()">
+                <option value="ALL">Semua Depo</option>
+              </select>
+              <select id="filter-master-armada-tipe" class="filter-select" style="min-width: 150px;"
+                onchange="window.app.renderMasterArmadaTable()">
+                <option value="ALL">Semua Tipe</option>
+                <option value="retail">Retail</option>
+                <option value="dropping">Dropping</option>
+                <option value="kanvas">Canvas</option>
+              </select>
             </div>
             <div style="display: flex; gap: 10px;">
               <button class="btn-outline" onclick="window.app.openExportArmadaModal()">
@@ -1163,7 +1174,7 @@
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Kapasitas (Box/Galon) <span style="color: #EF4444;">*</span></label>
+              <label class="form-label">Kapasitas (BOX/GLN) <span style="color: #EF4444;">*</span></label>
               <input type="number" id="armada-kapasitas" class="form-control" placeholder="2500" required>
             </div>
             <div class="form-group">
@@ -1677,7 +1688,7 @@
   <script src="js/auth.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/ai_service.js"></script>
-  <script src="js/app.js?v=20261215c"></script>
+  <script src="js/app.js?v=20261215d"></script>
 </body>
 
 </html>
