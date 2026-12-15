@@ -436,18 +436,10 @@ class DataStore {
 
     // Summary Cards
     const totalArmada = armadaList.length;
-    const totalRetail = armadaList.filter(a => {
-      const t = String(a.Tipe_Pengiriman || "").trim().toLowerCase();
-      return t.includes("Retail");
-    }).length;
-    const totalDropping = armadaList.filter(a => {
-      const t = String(a.Tipe_Pengiriman || "").trim().toLowerCase();
-      return t.includes("Dropping");
-    }).length;
-    const totalCanvas = armadaList.filter(a => {
-      const t = String(a.Tipe_Pengiriman || "").trim().toLowerCase();
-      return t.includes("Kanvas");
-    }).length;
+    const getTipePengiriman = (a) => String(a.Tipe_Pengiriman ?? a.Tipe_pengiriman ?? "").trim().toLowerCase();
+    const totalRetail = armadaList.filter(a => getTipePengiriman(a).includes("retail")).length;
+    const totalDropping = armadaList.filter(a => getTipePengiriman(a).includes("dropping")).length;
+    const totalCanvas = armadaList.filter(a => getTipePengiriman(a).includes("kanvas")).length;
 
     // Check currently active standby records for the latest day or unique standby vehicles
     // Standby total includes Standby, KIR, Perbaikan
