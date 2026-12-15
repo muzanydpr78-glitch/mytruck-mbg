@@ -438,11 +438,15 @@ class DataStore {
     const totalArmada = armadaList.length;
     const totalRetail = armadaList.filter(a => {
       const t = String(a.Tipe_Pengiriman || "").trim().toLowerCase();
-      return t === "retail" || t.includes("retail");
+      return t.includes("retail");
     }).length;
     const totalDropping = armadaList.filter(a => {
       const t = String(a.Tipe_Pengiriman || "").trim().toLowerCase();
-      return t === "dropping" || t.includes("drop");
+      return t.includes("dropping");
+    }).length;
+    const totalCanvas = armadaList.filter(a => {
+      const t = String(a.Tipe_Pengiriman || "").trim().toLowerCase();
+      return t.includes("kanvas");
     }).length;
 
     // Check currently active standby records for the latest day or unique standby vehicles
@@ -488,6 +492,7 @@ class DataStore {
         totalArmada,
         totalRetail,
         totalDropping,
+        totalCanvas,
         totalStandby
       },
       jenisArmadaPercentages,
