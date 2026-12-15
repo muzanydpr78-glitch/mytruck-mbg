@@ -519,10 +519,11 @@ class AppController {
   refreshStandbyDashboard() {
     const pt = document.getElementById("filter-standby-pt").value;
     const depo = document.getElementById("filter-standby-depo").value;
+    const tipePengiriman = document.getElementById("filter-standby-tipe")?.value || "ALL";
     const startDate = document.getElementById("filter-standby-start").value;
     const endDate = document.getElementById("filter-standby-end").value;
 
-    const data = window.dataStore.getStandbyDashboardData({ pt, depo, startDate, endDate });
+    const data = window.dataStore.getStandbyDashboardData({ pt, depo, tipePengiriman, startDate, endDate });
 
     // Summary Cards
     document.getElementById("card-standby-total").textContent = data.summary.totalArmada;
