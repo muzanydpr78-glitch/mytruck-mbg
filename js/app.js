@@ -413,8 +413,14 @@ class AppController {
     updateSelect("filter-muatan-depo", depos, "Semua Depo");
 
     // 4. Modal Armada Form Dropdowns
-    if (pts.length > 0) updateSelect("armada-pt", pts, "", false);
-    if (depos.length > 0) updateSelect("armada-depo", depos, "", false);
+    if (pts.length > 0) {
+      updateSelect("armada-pt", pts, "", false);
+      updateSelect("edit-armada-pt", pts, "", false);
+    }
+    if (depos.length > 0) {
+      updateSelect("armada-depo", depos, "", false);
+      updateSelect("edit-armada-depo", depos, "", false);
+    }
 
     // 5. Modal Export Armada Dropdown
     updateSelect("export-armada-depo", depos, "-- Semua Depo --");
@@ -440,6 +446,7 @@ class AppController {
     document.getElementById("card-armada-total").textContent = data.summary.totalArmada;
     document.getElementById("card-armada-retail").textContent = data.summary.totalRetail;
     document.getElementById("card-armada-dropping").textContent = data.summary.totalDropping;
+    document.getElementById("card-armada-canvas").textContent = data.summary.totalCanvas;
     document.getElementById("card-armada-standby").textContent = data.summary.totalStandby;
 
     // Render Progress Bar: Persentase Jenis Armada
@@ -778,7 +785,7 @@ class AppController {
         <td><span class="user-role-badge role-${a.Tipe_Pengiriman === 'Retail' ? 'viewer' : 'operator'}">${a.Tipe_Pengiriman}</span></td>
         <td style="text-align: right;">
           <div class="action-btn-group" style="justify-content: flex-end;">
-            <button class="btn-icon" title="Edit Armada" onclick="window.app.openArmadaModal('${a.Vehicle_ID}')">
+            <button class="btn-icon" title="Edit Armada" onclick="window.app.openEditArmadaModal('${a.Vehicle_ID}')">
               <i data-lucide="edit-2" style="width: 14px;"></i>
             </button>
             <button class="btn-icon delete" title="Hapus Armada" onclick="window.app.deleteArmada('${a.Vehicle_ID}')">
@@ -794,40 +801,75 @@ class AppController {
   }
 
   openArmadaModal(vehicleId = null) {
+    // If vehicleId is provided, route directly to dedicated Edit Modal
+    if (vehicleId) {
+      this.openEditArmadaModal(vehicleId);
+      return;
+    }
+
+    if (!window.authService.canEdit("master_armada")) {
+      this.showToast("Akses Ditolak", "Role Anda tidak memiliki izin untuk menambah data armada.", "error");
+      return;
+    }
+
+    const modal = document.getElementById("modal-armada");
+    const form = document.getElementById("form-armada");
+    if (form) form.reset();
+    const vidInput = document.getElementById("armada-vehicle-id");
+    if (vidInput) vidInput.value = "";
+
+    modal.classList.add("active");
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  openEditArmadaModal(vehicleId) {
     if (!window.authService.canEdit("master_armada")) {
       this.showToast("Akses Ditolak", "Role Anda tidak memiliki izin untuk mengubah data armada.", "error");
       return;
     }
 
-    const modal = document.getElementById("modal-armada");
-    const title = document.getElementById("modal-armada-title");
+    const modal = document.getElementById("modal-edit-armada");
+    if (!modal) return;
 
-    if (vehicleId) {
-      const item = window.dataStore.getArmada().find(a => a.Vehicle_ID === vehicleId);
-      if (!item) return;
-      title.textContent = `Edit Armada (${item.Nopol})`;
-      document.getElementById("armada-vehicle-id").value = item.Vehicle_ID;
-      document.getElementById("armada-pt").value = item.PT;
-      document.getElementById("armada-depo").value = item.Depo;
-      document.getElementById("armada-nopol").value = item.Nopol;
-      document.getElementById("armada-jenis").value = item.Jenis_Armada;
-      document.getElementById("armada-driver").value = item.Nama_Driver;
-      document.getElementById("armada-driver-id").value = item.Driver_ID;
-      document.getElementById("armada-kapasitas").value = item.Kapasitas;
-      document.getElementById("armada-tipe-kirim").value = item.Tipe_Pengiriman;
-      document.getElementById("armada-tipe-muatan").value = item.Tipe_Muatan || "JUGS";
-    } else {
-      title.textContent = "Tambah Armada Baru";
-      document.getElementById("form-armada").reset();
-      document.getElementById("armada-vehicle-id").value = "";
+    const list = window.dataStore.getArmada();
+    const item = list.find(a => 
+      (a.Vehicle_ID && String(a.Vehicle_ID).trim().toLowerCase() === String(vehicleId).trim().toLowerCase()) ||
+      (a.Nopol && String(a.Nopol).trim().toLowerCase() === String(vehicleId).trim().toLowerCase()) ||
+      (a.No && String(a.No) === String(vehicleId))
+    );
+
+    if (!item) {
+      this.showToast("Data Tidak Ditemukan", `Unit armada dengan ID ${vehicleId} tidak ditemukan.`, "error");
+      return;
     }
 
+    const title = document.getElementById("modal-edit-armada-title");
+    const subtitle = document.getElementById("modal-edit-armada-subtitle");
+    if (title) title.textContent = `Edit Armada (${item.Nopol})`;
+    if (subtitle) subtitle.textContent = `Perbarui data spesifikasi & penugasan unit ${item.Vehicle_ID}`;
+
+    const badgeId = document.getElementById("edit-armada-badge-id");
+    if (badgeId) badgeId.textContent = item.Vehicle_ID || "-";
+    const badgeNopol = document.getElementById("edit-armada-badge-nopol");
+    if (badgeNopol) badgeNopol.textContent = item.Nopol || "-";
+
+    document.getElementById("edit-armada-vehicle-id").value = item.Vehicle_ID || "";
+    document.getElementById("edit-armada-pt").value = item.PT || "";
+    document.getElementById("edit-armada-depo").value = item.Depo || "";
+    document.getElementById("edit-armada-nopol").value = item.Nopol || "";
+    document.getElementById("edit-armada-jenis").value = item.Jenis_Armada || "";
+    document.getElementById("edit-armada-driver").value = item.Nama_Driver || "";
+    document.getElementById("edit-armada-driver-id").value = item.Driver_ID || "";
+    document.getElementById("edit-armada-kapasitas").value = item.Kapasitas || 2000;
+    document.getElementById("edit-armada-tipe-kirim").value = item.Tipe_Pengiriman || "Retail";
+    document.getElementById("edit-armada-tipe-muatan").value = item.Tipe_Muatan || "JUGS";
+
     modal.classList.add("active");
+    if (window.lucide) window.lucide.createIcons();
   }
 
   handleArmadaFormSubmit(e) {
     e.preventDefault();
-    const vehicleId = document.getElementById("armada-vehicle-id").value;
     const user = window.authService.getCurrentUser()?.Username || "Operator";
 
     const payload = {
@@ -843,12 +885,35 @@ class AppController {
       Tipe_Muatan: document.getElementById("armada-tipe-muatan").value
     };
 
-    if (vehicleId) {
-      payload.Vehicle_ID = vehicleId;
-    }
-
     window.dataStore.saveArmada(payload, user);
     this.closeModal("modal-armada");
+    this.populateDynamicFilters();
+    this.renderMasterArmadaTable();
+    this.refreshArmadaDashboard();
+    this.showToast("Berhasil Ditambahkan", `Armada baru ${payload.Nopol} telah berhasil didaftarkan.`, "success");
+  }
+
+  handleEditArmadaFormSubmit(e) {
+    e.preventDefault();
+    const vehicleId = document.getElementById("edit-armada-vehicle-id").value;
+    const user = window.authService.getCurrentUser()?.Username || "Operator";
+
+    const payload = {
+      Vehicle_ID: vehicleId,
+      PT: document.getElementById("edit-armada-pt").value,
+      Depo: document.getElementById("edit-armada-depo").value,
+      Nopol: document.getElementById("edit-armada-nopol").value.toUpperCase().trim(),
+      Jenis_Armada: document.getElementById("edit-armada-jenis").value,
+      Nama_Driver: document.getElementById("edit-armada-driver").value.trim(),
+      Driver_ID: document.getElementById("edit-armada-driver-id").value.trim(),
+      Kapasitas: Number(document.getElementById("edit-armada-kapasitas").value) || 2000,
+      UOM: "KG",
+      Tipe_Pengiriman: document.getElementById("edit-armada-tipe-kirim").value,
+      Tipe_Muatan: document.getElementById("edit-armada-tipe-muatan").value
+    };
+
+    window.dataStore.saveArmada(payload, user);
+    this.closeModal("modal-edit-armada");
     this.populateDynamicFilters();
     this.renderMasterArmadaTable();
     this.refreshArmadaDashboard();
