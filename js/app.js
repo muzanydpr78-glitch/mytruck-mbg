@@ -367,13 +367,13 @@ class AppController {
     // Extract unique Depos
     const depoSet = new Set();
     armadaList.forEach(a => { if (a.Depo && a.Depo.trim()) depoSet.add(a.Depo.trim()); });
-    standbyList.forEach(s => { 
+    standbyList.forEach(s => {
       const d = s.Nama_Depo || s.Depo;
-      if (d && d.trim()) depoSet.add(d.trim()); 
+      if (d && d.trim()) depoSet.add(d.trim());
     });
-    muatanList.forEach(m => { 
+    muatanList.forEach(m => {
       const d = m.Nama_Depo || m.Depo;
-      if (d && d.trim()) depoSet.add(d.trim()); 
+      if (d && d.trim()) depoSet.add(d.trim());
     });
     const depos = Array.from(depoSet).sort();
 
@@ -382,7 +382,7 @@ class AppController {
       const select = document.getElementById(selectId);
       if (!select) return;
       const currentVal = select.value;
-      
+
       let html = "";
       if (isAllOption) {
         html += `<option value="ALL">${defaultLabel}</option>`;
@@ -815,7 +815,7 @@ class AppController {
         <td><code>${a.Vehicle_ID}</code></td>
         <td><strong style="color: #38BDF8;">${a.Nopol}</strong></td>
         <td>${a.Jenis_Armada}</td>
-        <td>${a.Kapasitas} ${a.UOM || 'KG'}</td>
+        <td>${a.Kapasitas} ${a.Tipe_Muatan || 'BOX/GLN'}</td>
         <td><span class="user-role-badge role-${a.Tipe_Pengiriman === 'Retail' ? 'viewer' : 'operator'}">${a.Tipe_Pengiriman}</span></td>
         <td style="text-align: right;">
           <div class="action-btn-group" style="justify-content: flex-end;">
@@ -866,7 +866,7 @@ class AppController {
     if (!modal) return;
 
     const list = window.dataStore.getArmada();
-    const item = list.find(a => 
+    const item = list.find(a =>
       (a.Vehicle_ID && String(a.Vehicle_ID).trim().toLowerCase() === String(vehicleId).trim().toLowerCase()) ||
       (a.Nopol && String(a.Nopol).trim().toLowerCase() === String(vehicleId).trim().toLowerCase()) ||
       (a.No && String(a.No) === String(vehicleId))
@@ -914,7 +914,7 @@ class AppController {
       Nama_Driver: document.getElementById("armada-driver").value.trim(),
       Driver_ID: document.getElementById("armada-driver-id").value.trim(),
       Kapasitas: Number(document.getElementById("armada-kapasitas").value) || 2000,
-      UOM: "KG",
+      UOM: "BOX/GLN",
       Tipe_Pengiriman: document.getElementById("armada-tipe-kirim").value,
       Tipe_Muatan: document.getElementById("armada-tipe-muatan").value
     };
@@ -941,7 +941,7 @@ class AppController {
       Nama_Driver: document.getElementById("edit-armada-driver").value.trim(),
       Driver_ID: document.getElementById("edit-armada-driver-id").value.trim(),
       Kapasitas: Number(document.getElementById("edit-armada-kapasitas").value) || 2000,
-      UOM: "KG",
+      UOM: "BOX/GLN",
       Tipe_Pengiriman: document.getElementById("edit-armada-tipe-kirim").value,
       Tipe_Muatan: document.getElementById("edit-armada-tipe-muatan").value
     };
