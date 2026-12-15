@@ -334,6 +334,15 @@
 
             <div class="metric-card">
               <div class="metric-header">
+                <span class="metric-title">Armada Canvas</span>
+                <div class="metric-icon rose"><i data-lucide="navigation" style="width: 18px;"></i></div>
+              </div>
+              <div class="metric-value" id="card-armada-canvas">0</div>
+              <div class="metric-sub">Penjualan Langsung (Kanvas)</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
                 <span class="metric-title">Armada Standby</span>
                 <div class="metric-icon amber"><i data-lucide="alert-octagon" style="width: 18px;"></i></div>
               </div>
@@ -1082,12 +1091,20 @@
   </div>
 
   <!-- =========================================================================
-       MODAL 1: ADD / EDIT ARMADA (Section 5.1 Modal Pop-up)
+       MODAL 1A: TAMBAH ARMADA (Section 5.1 Modal Pop-up)
        ========================================================================= -->
   <div id="modal-armada" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 class="modal-title" id="modal-armada-title">Tambah Armada</h3>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="modal-icon-badge armada-add-icon-badge">
+            <i data-lucide="truck" style="width: 20px; height: 20px;"></i>
+          </div>
+          <div>
+            <h3 class="modal-title" id="modal-armada-title">Tambah Armada Baru</h3>
+            <div style="font-size: 11.5px; color: var(--text-dim);" id="modal-armada-subtitle">Daftarkan unit armada kendaraan baru ke sistem</div>
+          </div>
+        </div>
         <button class="modal-close" onclick="window.app.closeModal('modal-armada')">
           <i data-lucide="x" style="width: 18px;"></i>
         </button>
@@ -1098,14 +1115,14 @@
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Nama Perusahaan (PT)</label>
+              <label class="form-label">Nama Perusahaan (PT) <span style="color: #EF4444;">*</span></label>
               <select id="armada-pt" class="form-control" required>
                 <option value="PT Tirta Makmur Jaya">PT Tirta Makmur Jaya</option>
                 <option value="PT Berkah Logistik Express">PT Berkah Logistik Express</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Nama Depo</label>
+              <label class="form-label">Nama Depo <span style="color: #EF4444;">*</span></label>
               <select id="armada-depo" class="form-control" required>
                 <option value="Depo Cakung Jakarta">Depo Cakung Jakarta</option>
                 <option value="Depo Soekarno-Hatta Bandung">Depo Soekarno-Hatta Bandung</option>
@@ -1118,11 +1135,11 @@
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Nomor Polisi (Nopol)</label>
+              <label class="form-label">Nomor Polisi (Nopol) <span style="color: #EF4444;">*</span></label>
               <input type="text" id="armada-nopol" class="form-control" placeholder="B 1234 XYZ" required>
             </div>
             <div class="form-group">
-              <label class="form-label">Jenis Armada</label>
+              <label class="form-label">Jenis Armada <span style="color: #EF4444;">*</span></label>
               <select id="armada-jenis" class="form-control" required>
                 <option value="Engkel Box">Engkel Box</option>
                 <option value="Grandmax Box">Grandmax Box</option>
@@ -1135,22 +1152,22 @@
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Nama Driver</label>
+              <label class="form-label">Nama Driver <span style="color: #EF4444;">*</span></label>
               <input type="text" id="armada-driver" class="form-control" placeholder="Nama Lengkap Driver" required>
             </div>
             <div class="form-group">
-              <label class="form-label">Driver ID</label>
+              <label class="form-label">Driver ID <span style="color: #EF4444;">*</span></label>
               <input type="text" id="armada-driver-id" class="form-control" placeholder="DRV-001" required>
             </div>
           </div>
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Kapasitas (UOM: KG)</label>
+              <label class="form-label">Kapasitas (UOM: KG) <span style="color: #EF4444;">*</span></label>
               <input type="number" id="armada-kapasitas" class="form-control" placeholder="2500" required>
             </div>
             <div class="form-group">
-              <label class="form-label">Tipe Pengiriman</label>
+              <label class="form-label">Tipe Pengiriman <span style="color: #EF4444;">*</span></label>
               <select id="armada-tipe-kirim" class="form-control" required>
                 <option value="Retail">Retail</option>
                 <option value="Dropping">Dropping</option>
@@ -1159,7 +1176,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Tipe Muatan Standar</label>
+            <label class="form-label">Tipe Muatan Standar <span style="color: #EF4444;">*</span></label>
             <select id="armada-tipe-muatan" class="form-control" required>
               <option value="JUGS">JUGS</option>
               <option value="SPS">SPS</option>
@@ -1170,7 +1187,126 @@
 
         <div class="modal-footer">
           <button type="button" class="btn-outline" onclick="window.app.closeModal('modal-armada')">Batal</button>
-          <button type="submit" class="btn-primary" style="width: auto;">Simpan Armada</button>
+          <button type="submit" class="btn-primary" style="width: auto;">
+            <i data-lucide="plus" style="width: 15px; margin-right: 4px;"></i> Simpan Armada
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 1B: EDIT ARMADA (Section 5.1 Modal Pop-up Edit)
+       ========================================================================= -->
+  <div id="modal-edit-armada" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="modal-icon-badge armada-edit-icon-badge">
+            <i data-lucide="edit-3" style="width: 20px; height: 20px;"></i>
+          </div>
+          <div>
+            <h3 class="modal-title" id="modal-edit-armada-title">Edit Data Armada</h3>
+            <div style="font-size: 11.5px; color: var(--text-dim);" id="modal-edit-armada-subtitle">Perbarui data spesifikasi dan penugasan armada</div>
+          </div>
+        </div>
+        <button class="modal-close" onclick="window.app.closeModal('modal-edit-armada')">
+          <i data-lucide="x" style="width: 18px;"></i>
+        </button>
+      </div>
+      <form id="form-edit-armada" onsubmit="window.app.handleEditArmadaFormSubmit(event)">
+        <div class="modal-body">
+          <input type="hidden" id="edit-armada-vehicle-id">
+
+          <!-- Info Banner showing ID & Nopol -->
+          <div class="armada-edit-info-banner">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--text-dim);">Vehicle ID:</span>
+              <code id="edit-armada-badge-id" style="font-size: 12px; font-weight: 700; color: #38BDF8; background: rgba(56, 189, 248, 0.1); padding: 2px 8px; border-radius: 4px;">VEH-101</code>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--text-dim);">Unit Nopol:</span>
+              <strong id="edit-armada-badge-nopol" style="font-size: 13px; color: var(--text-main);">B 9123 TXR</strong>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Nama Perusahaan (PT) <span style="color: #EF4444;">*</span></label>
+              <select id="edit-armada-pt" class="form-control" required>
+                <option value="PT Tirta Makmur Jaya">PT Tirta Makmur Jaya</option>
+                <option value="PT Berkah Logistik Express">PT Berkah Logistik Express</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Depo <span style="color: #EF4444;">*</span></label>
+              <select id="edit-armada-depo" class="form-control" required>
+                <option value="Depo Cakung Jakarta">Depo Cakung Jakarta</option>
+                <option value="Depo Soekarno-Hatta Bandung">Depo Soekarno-Hatta Bandung</option>
+                <option value="Depo Rungkut Surabaya">Depo Rungkut Surabaya</option>
+                <option value="Depo Kaligawe Semarang">Depo Kaligawe Semarang</option>
+                <option value="Depo KIM Medan">Depo KIM Medan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Nomor Polisi (Nopol) <span style="color: #EF4444;">*</span></label>
+              <input type="text" id="edit-armada-nopol" class="form-control" placeholder="B 1234 XYZ" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Jenis Armada <span style="color: #EF4444;">*</span></label>
+              <select id="edit-armada-jenis" class="form-control" required>
+                <option value="Engkel Box">Engkel Box</option>
+                <option value="Grandmax Box">Grandmax Box</option>
+                <option value="L300 Box">L300 Box</option>
+                <option value="Ban Double Box">Ban Double Box</option>
+                <option value="Wingbox">Wingbox</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Nama Driver <span style="color: #EF4444;">*</span></label>
+              <input type="text" id="edit-armada-driver" class="form-control" placeholder="Nama Lengkap Driver" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Driver ID <span style="color: #EF4444;">*</span></label>
+              <input type="text" id="edit-armada-driver-id" class="form-control" placeholder="DRV-001" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Kapasitas (UOM: KG) <span style="color: #EF4444;">*</span></label>
+              <input type="number" id="edit-armada-kapasitas" class="form-control" placeholder="2500" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tipe Pengiriman <span style="color: #EF4444;">*</span></label>
+              <select id="edit-armada-tipe-kirim" class="form-control" required>
+                <option value="Retail">Retail</option>
+                <option value="Dropping">Dropping</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tipe Muatan Standar <span style="color: #EF4444;">*</span></label>
+            <select id="edit-armada-tipe-muatan" class="form-control" required>
+              <option value="JUGS">JUGS</option>
+              <option value="SPS">SPS</option>
+              <option value="MIX">MIX</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" onclick="window.app.closeModal('modal-edit-armada')">Batal</button>
+          <button type="submit" class="btn-primary" style="width: auto; background: #0284C7; border-color: #0284C7;">
+            <i data-lucide="save" style="width: 15px; margin-right: 4px;"></i> Simpan Perubahan
+          </button>
         </div>
       </form>
     </div>
