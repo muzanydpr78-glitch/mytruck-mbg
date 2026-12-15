@@ -412,6 +412,21 @@ class AppController {
     updateSelect("filter-muatan-pt", pts, "Semua PT");
     updateSelect("filter-muatan-depo", depos, "Semua Depo");
 
+    // Extract unique Jenis Armada, Tipe Pengiriman, Tipe Muatan from db_armada
+    const jenisSet = new Set();
+    const tipeKirimSet = new Set();
+    const tipeMuatanSet = new Set();
+    armadaList.forEach(a => {
+      if (a.Jenis_Armada && String(a.Jenis_Armada).trim()) jenisSet.add(String(a.Jenis_Armada).trim());
+      const tk = a.Tipe_Pengiriman ?? a.Tipe_pengiriman;
+      if (tk && String(tk).trim()) tipeKirimSet.add(String(tk).trim());
+      const tm = a.Tipe_Muatan ?? a.Tipe_Muatan_Standar;
+      if (tm && String(tm).trim()) tipeMuatanSet.add(String(tm).trim());
+    });
+    const jenisList = Array.from(jenisSet).sort();
+    const tipeKirimList = Array.from(tipeKirimSet).sort();
+    const tipeMuatanList = Array.from(tipeMuatanSet).sort();
+
     // 4. Modal Armada Form Dropdowns
     if (pts.length > 0) {
       updateSelect("armada-pt", pts, "", false);
@@ -420,6 +435,18 @@ class AppController {
     if (depos.length > 0) {
       updateSelect("armada-depo", depos, "", false);
       updateSelect("edit-armada-depo", depos, "", false);
+    }
+    if (jenisList.length > 0) {
+      updateSelect("armada-jenis", jenisList, "", false);
+      updateSelect("edit-armada-jenis", jenisList, "", false);
+    }
+    if (tipeKirimList.length > 0) {
+      updateSelect("armada-tipe-kirim", tipeKirimList, "", false);
+      updateSelect("edit-armada-tipe-kirim", tipeKirimList, "", false);
+    }
+    if (tipeMuatanList.length > 0) {
+      updateSelect("armada-tipe-muatan", tipeMuatanList, "", false);
+      updateSelect("edit-armada-tipe-muatan", tipeMuatanList, "", false);
     }
 
     // 5. Modal Export Armada Dropdown
@@ -854,15 +881,15 @@ class AppController {
     if (badgeNopol) badgeNopol.textContent = item.Nopol || "-";
 
     document.getElementById("edit-armada-vehicle-id").value = item.Vehicle_ID || "";
-    document.getElementById("edit-armada-pt").value = item.PT || "";
-    document.getElementById("edit-armada-depo").value = item.Depo || "";
+    document.getElementById("edit-armada-pt").value = (item.PT || "").trim();
+    document.getElementById("edit-armada-depo").value = (item.Depo || "").trim();
     document.getElementById("edit-armada-nopol").value = item.Nopol || "";
-    document.getElementById("edit-armada-jenis").value = item.Jenis_Armada || "";
+    document.getElementById("edit-armada-jenis").value = String(item.Jenis_Armada || "").trim();
     document.getElementById("edit-armada-driver").value = item.Nama_Driver || "";
     document.getElementById("edit-armada-driver-id").value = item.Driver_ID || "";
     document.getElementById("edit-armada-kapasitas").value = item.Kapasitas || 2000;
-    document.getElementById("edit-armada-tipe-kirim").value = item.Tipe_Pengiriman || "Retail";
-    document.getElementById("edit-armada-tipe-muatan").value = item.Tipe_Muatan || "JUGS";
+    document.getElementById("edit-armada-tipe-kirim").value = String(item.Tipe_Pengiriman ?? item.Tipe_pengiriman ?? "").trim();
+    document.getElementById("edit-armada-tipe-muatan").value = String(item.Tipe_Muatan ?? item.Tipe_Muatan_Standar ?? "JUGS").trim();
 
     modal.classList.add("active");
     if (window.lucide) window.lucide.createIcons();
