@@ -449,8 +449,9 @@ class AppController {
       updateSelect("edit-armada-tipe-muatan", tipeMuatanList, "", false);
     }
 
-    // 5. Modal Export Armada Dropdown
+    // 5. Modal Export Armada Dropdown & Master Armada Filter
     updateSelect("export-armada-depo", depos, "-- Semua Depo --");
+    updateSelect("filter-master-armada-depo", depos, "Semua Depo");
   }
 
   // =========================================================================
@@ -788,7 +789,12 @@ class AppController {
   // =========================================================================
   renderMasterArmadaTable() {
     const search = document.getElementById("search-master-armada")?.value || "";
-    const list = window.dataStore.getArmada({ search });
+    const depo = document.getElementById("filter-master-armada-depo")?.value || "ALL";
+    const tipe = document.getElementById("filter-master-armada-tipe")?.value || "ALL";
+    let list = window.dataStore.getArmada({ search, depo });
+    if (tipe !== "ALL") {
+      list = list.filter(a => String(a.Tipe_Pengiriman ?? a.Tipe_pengiriman ?? "").trim().toLowerCase().includes(tipe));
+    }
     const tbody = document.getElementById("table-body-master-armada");
     tbody.innerHTML = "";
 
