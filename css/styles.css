@@ -1710,7 +1710,37 @@ body.light-theme .topbar-menu-item:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
   margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .master-header-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .master-header-actions > div {
+    width: 100%;
+    max-width: 100% !important;
+  }
+  .master-header-actions .form-control,
+  .master-header-actions .filter-select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100%;
+  }
+  .master-header-actions > div:last-child {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .master-header-actions > div:last-child button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 
 .table-responsive {
@@ -1944,6 +1974,56 @@ body.light-theme .topbar-menu-item:hover {
 body.light-theme .standby-icon-badge {
   background: #EFF6FF;
   color: #2563EB;
+}
+
+/* Armada Add & Edit Modal Badges & Info Card */
+.armada-add-icon-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #10B981;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.light-theme .armada-add-icon-badge {
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.armada-edit-icon-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.15);
+  color: #38BDF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.light-theme .armada-edit-icon-badge {
+  background: #F0F9FF;
+  color: #0284C7;
+}
+
+.armada-edit-info-banner {
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body.light-theme .armada-edit-info-banner {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
 }
 
 .modal-form-section-label {
