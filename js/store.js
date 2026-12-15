@@ -437,7 +437,7 @@ class DataStore {
     // Summary Cards
     const totalArmada = armadaList.length;
     const getTipePengiriman = (a) => String(a.Tipe_Pengiriman ?? a.Tipe_pengiriman ?? "").trim().toLowerCase();
-    const totalRetail = armadaList.filter(a => getTipePengiriman(a).includes("sadix")).length;
+    const totalRetail = armadaList.filter(a => getTipePengiriman(a).includes("retail")).length;
     const totalDropping = armadaList.filter(a => getTipePengiriman(a).includes("dropping")).length;
     const totalCanvas = armadaList.filter(a => getTipePengiriman(a).includes("kanvas")).length;
 
@@ -501,12 +501,20 @@ class DataStore {
 
   // --- Analytics: Dashboard 3.2 Armada Standby & Matrices ---
   getStandbyDashboardData(filters = {}) {
-    const { pt, depo, startDate, endDate } = filters;
-    const armadaList = this.getArmada({ pt, depo });
+    const { pt = "ALL", depo = "ALL", tipePengiriman = "ALL", startDate, endDate } = filters;
+    let armadaList = this.getArmada({ pt, depo });
+    if (tipePengiriman && tipePengiriman !== "ALL") {
+      const targetTipe = String(tipePengiriman).trim().toLowerCase();
+      armadaList = armadaList.filter(a => String(a.Tipe_Pengiriman ?? a.Tipe_pengiriman ?? "").trim().toLowerCase().includes(targetTipe));
+    }
     const totalArmada = armadaList.length;
 
     // Filter standby by range and filters
-    const standbyList = this.getStandby({ pt, depo, startDate, endDate });
+    let standbyList = this.getStandby({ pt, depo, startDate, endDate });
+    if (tipePengiriman && tipePengiriman !== "ALL") {
+      const validNopols = new Set(armadaList.map(a => String(a.Nopol || "").trim().toUpperCase()));
+      standbyList = standbyList.filter(s => validNopols.has(String(s.Nopol || "").trim().toUpperCase()));
+    }
 
     // Distinct date array sorted
     const dateSet = new Set();
