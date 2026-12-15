@@ -80,14 +80,14 @@ class AIService {
   }
 
   buildPrompt(dashboardType, contextData) {
-    return `Anda adalah Senior Fleet & Logistics Intelligence Analyst untuk Web Monitoring Armada.
+    return `Anda adalah Profesional Data Analyst untuk Web Monitoring Armada.
 Analisis data operasional berikut dalam format JSON:
 Context Module: ${dashboardType}
 Data Terfilter: ${JSON.stringify(contextData)}
 
 Kembalikan respon strictly HANYA format JSON tanpa backtick markdown dengan skema:
 {
-  "executiveSummary": "Ringkasan eksekutif tingkat tinggi (2-3 kalimat tajam untuk manajemen)",
+  "executiveSummary": "Ringkasan eksekutif tingkat tinggi (3-5 kalimat tajam untuk manajemen)",
   "anomalies": [
     "Deteksi anomali atau pola operasional 1",
     "Deteksi anomali atau pola operasional 2"
@@ -141,43 +141,102 @@ Kembalikan respon strictly HANYA format JSON tanpa backtick markdown dengan skem
     }
 
     if (dashboardType === "standby") {
-      const { summary, matrixDepo, matrixDriver } = data;
+      const { summary, matrixDepo = [], matrixDriver = [], filters = {} } = data;
       const totalStb = summary.totalStandby || 0;
       const totalKir = summary.totalKIR || 0;
       const totalPerbaikan = summary.totalPerbaikan || 0;
       const nonAktifTotal = totalStb + totalKir + totalPerbaikan;
+      const isPerDepo = filters.depo && filters.depo !== "ALL";
+      const scopeLabel = isPerDepo ? `Depo ${filters.depo}` : (filters.pt && filters.pt !== "ALL" ? `PT ${filters.pt}` : "Semua PT & Depo");
 
       let anomaly = [];
       let recommendation = [];
 
-      if (totalPerbaikan > totalKir) {
-        anomaly.push(`Proporsi armada dalam Perbaikan (${totalPerbaikan} unit) melampaui KIR (${totalKir} unit), mengindikasikan potensi peningkatan *breakdown* mendadak di jalan.`);
-        recommendation.push(`Wajibkan daily checklist pre-trip inspection sebelum armada keluar depo untuk mendeteksi keausan komponen rem dan kopling lebih awal.`);
-      } else {
-        anomaly.push(`Unit KIR terjadwal sebanyak ${totalKir} unit, mencerminkan kepatuhan uji berkala yang baik.`);
-        recommendation.push(`Lakukan booking slot KIR H-3 sebelum masa berlaku habis untuk mencegah unit tertahan lebih lama dari 24 jam.`);
-      }
-
-      // Check worst depo
+      // 1. Analyze Worst Depo (when PT or All PT is selected)
       let worstDepo = null;
-      let maxNonAktif = -1;
+      let maxDepoTotal = 0;
+      let worstDepoBreakdown = { Standby: 0, KIR: 0, Perbaikan: 0 };
       matrixDepo.forEach(item => {
         let sum = 0;
-        Object.values(item.dates).forEach(v => sum += v.total);
-        if (sum > maxNonAktif) {
-          maxNonAktif = sum;
+        let b = { Standby: 0, KIR: 0, Perbaikan: 0 };
+        Object.values(item.dates || {}).forEach(v => {
+          sum += v.total || 0;
+          b.Standby += v.Standby || 0;
+          b.KIR += v.KIR || 0;
+          b.Perbaikan += v.Perbaikan || 0;
+        });
+        if (sum > maxDepoTotal) {
+          maxDepoTotal = sum;
           worstDepo = item.depo;
+          worstDepoBreakdown = b;
         }
       });
 
-      if (worstDepo && maxNonAktif > 0) {
-        anomaly.push(`Depo dengan akumulasi armada standby tertinggi terdeteksi di "${worstDepo}" (${maxNonAktif} unit-hari).`);
-        recommendation.push(`Lakukan audit operasional tim dispatch di ${worstDepo} dan fasilitasi unit pengganti (*backup van*) untuk kelancaran order.`);
+      // 2. Analyze Worst Driver
+      let worstDriver = null;
+      let maxDriverTotal = 0;
+      let worstDriverBreakdown = { Standby: 0, KIR: 0, Perbaikan: 0 };
+      matrixDriver.forEach(item => {
+        let sum = 0;
+        let b = { Standby: 0, KIR: 0, Perbaikan: 0 };
+        Object.values(item.dates || {}).forEach(v => {
+          sum += v.total || 0;
+          b.Standby += v.Standby || 0;
+          b.KIR += v.KIR || 0;
+          b.Perbaikan += v.Perbaikan || 0;
+        });
+        if (sum > maxDriverTotal) {
+          maxDriverTotal = sum;
+          worstDriver = item;
+          worstDriverBreakdown = b;
+        }
+      });
+
+      const getDominantStatus = (b) => {
+        const entries = Object.entries(b).sort((a, c) => c[1] - a[1]);
+        return entries[0] && entries[0][1] > 0 ? entries[0][0] : "Standby";
+      };
+
+      if (!isPerDepo) {
+        // Filter PT / All PT -> Tampilkan Depo & Driver Terburuk
+        if (worstDepo && maxDepoTotal > 0) {
+          const domDepo = getDominantStatus(worstDepoBreakdown);
+          anomaly.push(`Depo Terburuk: "${worstDepo}" dengan akumulasi ${maxDepoTotal} unit-hari non-aktif (Pola dominan: ${domDepo} = ${worstDepoBreakdown[domDepo]}x).`);
+          recommendation.push(`Plan Depo (${worstDepo}): Lakukan audit dispatch & percepat penanganan pola ${domDepo} agar utilisasi unit segera pulih.`);
+        }
+        if (worstDriver && maxDriverTotal > 0) {
+          const domDrv = getDominantStatus(worstDriverBreakdown);
+          anomaly.push(`Driver Terburuk: ${worstDriver.driver} (${worstDriver.nopol} - ${worstDriver.depo}) dengan ${maxDriverTotal} hari non-aktif (Pola dominan: ${domDrv} = ${worstDriverBreakdown[domDrv]}x).`);
+          recommendation.push(`Plan Driver (${worstDriver.driver}): Lakukan evaluasi unit ${worstDriver.nopol} / rotasi driver dan jadwalkan pre-trip inspection ketat.`);
+        }
+      } else {
+        // Filter per Depo -> Tampilkan Driver Terburuk
+        if (worstDriver && maxDriverTotal > 0) {
+          const domDrv = getDominantStatus(worstDriverBreakdown);
+          anomaly.push(`Driver Terburuk di ${filters.depo}: ${worstDriver.driver} (${worstDriver.nopol}) dengan ${maxDriverTotal} hari non-aktif (Pola dominan: ${domDrv} = ${worstDriverBreakdown[domDrv]}x).`);
+          recommendation.push(`Plan Driver (${worstDriver.driver}): Prioritaskan inspeksi teknis unit ${worstDriver.nopol} terkait pola ${domDrv} dan siapkan unit backup di ${filters.depo}.`);
+        } else {
+          anomaly.push(`Tidak ada driver dengan catatan non-aktif signifikan di ${filters.depo} pada rentang tanggal ini.`);
+          recommendation.push(`Pertahankan kedisiplinan jadwal operasional dan pre-trip inspection di ${filters.depo}.`);
+        }
       }
+
+      // Pattern check (Perbaikan vs KIR vs Standby)
+      if (totalPerbaikan > totalKir && totalPerbaikan > 0) {
+        anomaly.push(`Pola Kerusakan: Perbaikan (${totalPerbaikan}x) melampaui KIR (${totalKir}x), menandakan risiko breakdown mendadak.`);
+        recommendation.push(`Plan Maintenance: Terapkan preventive maintenance & daily checklist rem/kopling sebelum armada keluar depo.`);
+      } else if (totalStb > 0) {
+        anomaly.push(`Pola Idle: Tercatat ${totalStb}x kejadian Standby murni di luar jadwal KIR (${totalKir}x) dan Perbaikan (${totalPerbaikan}x).`);
+        recommendation.push(`Plan Utilisasi: Optimalkan penugasan order harian untuk menekan angka armada idle/standby.`);
+      }
+
+      const summaryParts = [`Analisis ${scopeLabel}: total ${nonAktifTotal} kejadian non-aktif (Standby: ${totalStb}, KIR: ${totalKir}, Perbaikan: ${totalPerbaikan}).`];
+      if (!isPerDepo && worstDepo) summaryParts.push(`Depo terburuk: ${worstDepo} (${maxDepoTotal}x).`);
+      if (worstDriver) summaryParts.push(`Driver terburuk: ${worstDriver.driver} / ${worstDriver.nopol} (${maxDriverTotal}x).`);
 
       return {
         timestamp,
-        executiveSummary: `Laporan standby armada mencatat total ${nonAktifTotal} kejadian non-aktif (Standby: ${totalStb}, KIR: ${totalKir}, Perbaikan: ${totalPerbaikan}) dengan rata-rata harian standby ${summary.avgDailyStandby} unit/hari.`,
+        executiveSummary: summaryParts.join(" "),
         anomalies: anomaly,
         recommendations: recommendation
       };
