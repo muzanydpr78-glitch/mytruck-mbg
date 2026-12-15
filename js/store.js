@@ -772,40 +772,30 @@ class DataStore {
   }
 
   exportToCsv(data, filename = "Export_Data.csv") {
-    if (typeof XLSX !== "undefined") {
-      const ws = XLSX.utils.json_to_sheet(data);
-      const csvOutput = XLSX.utils.sheet_to_csv(ws);
-      const blob = new Blob(["\uFEFF" + csvOutput], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", filename);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } else {
-      if (!data || !data.length) return;
-      const headers = Object.keys(data[0]);
-      const csvRows = [headers.join(",")];
-      data.forEach(row => {
-        const values = headers.map(header => {
-          const val = row[header] !== undefined && row[header] !== null ? String(row[header]) : "";
-          const escaped = val.replace(/"/g, '""');
-          return `"${escaped}"`;
-        });
-        csvRows.push(values.join(","));
+    if (!data || !data.length) return;
+    const headerSet = new Set();
+    data.forEach(row => Object.keys(row).forEach(k => headerSet.add(k)));
+    const headers = Array.from(headerSet);
+
+    const csvRows = [headers.map(h => `"${String(h).replace(/"/g, '""')}"`).join(",")];
+    data.forEach(row => {
+      const values = headers.map(header => {
+        const val = row[header] !== undefined && row[header] !== null ? String(row[header]) : "";
+        const escaped = val.replace(/"/g, '""');
+        return `"${escaped}"`;
       });
-      const blob = new Blob(["\uFEFF" + csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", filename);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    }
+      csvRows.push(values.join(","));
+    });
+
+    const blob = new Blob(["\uFEFF" + csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   downloadBkbTemplate() {
@@ -915,5 +905,3 @@ class DataStore {
 
 // Global instance
 window.dataStore = new DataStore();
-
-
