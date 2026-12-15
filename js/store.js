@@ -437,7 +437,7 @@ class DataStore {
     // Summary Cards
     const totalArmada = armadaList.length;
     const getTipePengiriman = (a) => String(a.Tipe_Pengiriman ?? a.Tipe_pengiriman ?? "").trim().toLowerCase();
-    const totalRetail = armadaList.filter(a => getTipePengiriman(a).includes("retail")).length;
+    const totalRetail = armadaList.filter(a => getTipePengiriman(a).includes("sadix")).length;
     const totalDropping = armadaList.filter(a => getTipePengiriman(a).includes("dropping")).length;
     const totalCanvas = armadaList.filter(a => getTipePengiriman(a).includes("kanvas")).length;
 
