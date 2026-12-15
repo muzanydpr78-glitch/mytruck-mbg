@@ -438,15 +438,15 @@ class DataStore {
     const totalArmada = armadaList.length;
     const totalRetail = armadaList.filter(a => {
       const t = String(a.Tipe_Pengiriman || "").trim().toLowerCase();
-      return t.includes("retail");
+      return t.includes("Retail");
     }).length;
     const totalDropping = armadaList.filter(a => {
       const t = String(a.Tipe_Pengiriman || "").trim().toLowerCase();
-      return t.includes("dropping");
+      return t.includes("Dropping");
     }).length;
     const totalCanvas = armadaList.filter(a => {
       const t = String(a.Tipe_Pengiriman || "").trim().toLowerCase();
-      return t.includes("kanvas");
+      return t.includes("Kanvas");
     }).length;
 
     // Check currently active standby records for the latest day or unique standby vehicles
@@ -479,7 +479,7 @@ class DataStore {
     // Pie Chart: Distribusi Tipe Muatan Armada (JUGS, SPS, MIX)
     const tipeMuatanCount = { JUGS: 0, SPS: 0, MIX: 0 };
     armadaList.forEach(item => {
-      const tm = (item.Tipe_Muatan || "MIX").toUpperCase();
+      const tm = (item.Tipe_Muatan || "Mix SPS & JUGS").toUpperCase();
       if (tipeMuatanCount[tm] !== undefined) {
         tipeMuatanCount[tm]++;
       } else {
@@ -501,7 +501,7 @@ class DataStore {
         data: Object.values(depoCount)
       },
       tipeMuatanDistribution: {
-        labels: ["JUGS", "SPS", "MIX"],
+        labels: ["JUGS", "SPS", "Mix SPS & JUGS"],
         data: [tipeMuatanCount.JUGS, tipeMuatanCount.SPS, tipeMuatanCount.MIX]
       }
     };
