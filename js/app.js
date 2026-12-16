@@ -575,12 +575,21 @@ class AppController {
     container.innerHTML = html;
   }
 
-  renderMatrixStandbyDriver(dates, matrixData) {
+  renderMatrixStandbyDriver(dates, matrixData, page = 1) {
     const container = document.getElementById("matrix-standby-driver-container");
     if (!matrixData.length) {
       container.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-dim);">Tidak ada driver yang cocok dengan filter.</div>`;
       return;
     }
+
+    const pageSize = 15;
+    const totalPages = Math.max(1, Math.ceil(matrixData.length / pageSize));
+    const currentPage = Math.min(Math.max(1, page), totalPages);
+    this._standbyDriverMatrixState = { dates, matrixData, page: currentPage, pageSize };
+
+    const startIdx = (currentPage - 1) * pageSize;
+    const endIdx = Math.min(startIdx + pageSize, matrixData.length);
+    const pageRows = matrixData.slice(startIdx, endIdx);
 
     let html = `<table class="table-matrix"><thead><tr><th class="sticky-col">Driver & Nopol</th>`;
     dates.forEach(d => {
@@ -589,7 +598,7 @@ class AppController {
     });
     html += `</tr></thead><tbody>`;
 
-    matrixData.forEach(row => {
+    pageRows.forEach(row => {
       html += `<tr><td class="sticky-col">
         <div>${row.driver}</div>
         <div style="font-size: 11px; color: var(--text-dim);">${row.nopol} (${row.depo})</div>
@@ -604,7 +613,27 @@ class AppController {
     });
 
     html += `</tbody></table>`;
+
+    if (totalPages > 1) {
+      html += `
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-dim);">
+          <div>Menampilkan <strong>${startIdx + 1}-${endIdx}</strong> dari <strong>${matrixData.length}</strong> driver</div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="btn-outline" style="padding: 5px 12px; font-size: 12px;" ${currentPage <= 1 ? "disabled" : ""} onclick="window.app.changeStandbyDriverPage(${currentPage - 1})">Sebelumnya</button>
+            <span>Halaman <strong>${currentPage}</strong> / ${totalPages}</span>
+            <button type="button" class="btn-outline" style="padding: 5px 12px; font-size: 12px;" ${currentPage >= totalPages ? "disabled" : ""} onclick="window.app.changeStandbyDriverPage(${currentPage + 1})">Berikutnya</button>
+          </div>
+        </div>
+      `;
+    }
+
     container.innerHTML = html;
+  }
+
+  changeStandbyDriverPage(page) {
+    if (!this._standbyDriverMatrixState) return;
+    const { dates, matrixData } = this._standbyDriverMatrixState;
+    this.renderMatrixStandbyDriver(dates, matrixData, page);
   }
 
   // =========================================================================
